@@ -5,16 +5,28 @@ using System.Text;
 // You can use print statements as follows for debugging, they'll be visible when running tests.
 Console.WriteLine("Logs from your program will appear here!");
 
- TcpListener server = new TcpListener(IPAddress.Any, 6379);
- server.Start();
-Socket client = server.AcceptSocket();
-byte[] buffer = new byte[1024];
-while (true)
+TcpListener server = new TcpListener(IPAddress.Any, 6379);
+    server.Start();
+AcceptClient(server);
+static void AcceptClient(TcpListener server)
 {
-    int bytesRead = client.Receive(buffer);
-    if (bytesRead == 0)
+    while (true)
     {
-        break;
+     Socket client = server.AcceptSocket();
+     _ = Task.Run(() =>  ReadCommand(client));   
     }
-    client.Send(Encoding.UTF8.GetBytes("+PONG\r\n"));
+}
+static void ReadCommand(Socket client)
+{
+    byte[] buffer = new byte[1024];
+    while (true)
+    {
+        int bytesRead = client.Receive(buffer);
+        if (bytesRead == 0)
+        {
+            break;
+        }
+        client.Send(Encoding.UTF8.GetBytes("+PONG\r\n"));
+    }
+    client.Close();
 }
